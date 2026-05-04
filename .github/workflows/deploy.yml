@@ -48,21 +48,8 @@ jobs:
           ${{ secrets.ENV }}
           EOF
 
-      - name: Down old containers
-        run: $COMPOSE down --remove-orphans
-
       - name: Up and running new containers
         run: $COMPOSE up -d --build --remove-orphans
 
       - name: Cleanup unused Docker resources
-        run: |
-          echo "Pruning unused Docker images..."
-          docker image prune -af --filter "until=24h"
-          echo "Pruning unused Docker volumes..."
-          docker volume prune -f
-          echo "Pruning unused Docker networks..."
-          docker network prune -f
-          echo "Pruning build cache..."
-          docker builder prune -af --filter "until=24h"
-          echo "Disk usage after cleanup:"
-          docker system df
+        uses: ./.github/actions/docker-cleanup
