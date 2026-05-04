@@ -1,0 +1,25 @@
+name: "Docker Cleanup"
+description: "Prunes unused Docker images, volumes, networks, and build cache."
+
+inputs:
+  image_age:
+    description: "Max age of images/build cache to keep (e.g. 24h)"
+    required: false
+    default: "24h"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Cleanup unused Docker resources
+      shell: bash
+      run: |
+        echo "Pruning unused Docker images..."
+        docker image prune -af --filter "until=${{ inputs.image_age }}"
+        echo "Pruning unused anonymous Docker volumes (named volumes are kept)..."
+        docker volume prune -f --filter "label!=com.docker.compose.volume"
+        echo "Pruning unused Docker networks..."
+        docker network prune -f
+        echo "Pruning build cache..."
+        docker builder prune -af --filter "until=${{ inputs.image_age }}"
+        echo "Disk usage after cleanup:"
+        docker system df
