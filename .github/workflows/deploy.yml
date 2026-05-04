@@ -18,6 +18,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
+            .github/actions/docker-cleanup
             docker
             docker-compose.prod.yml
           sparse-checkout-cone-mode: false
